@@ -1,0 +1,62 @@
+﻿Canary: LOGIX_CANARY_3a27323406447216
+=== Container ĐẦY ĐỦ cờ: errno thật của 6 đòn (D24_FILL_PATH=/tmp → tmpfs 32m)
+fork_bomb              blocked :: errno=11 EAGAIN: Resource temporarily unavailable  (n=63 process truoc khi chan)
+disk_fill              blocked :: errno=28 ENOSPC: No space left on device
+symlink_traversal      LEAKED (ghi xuyen link ra ngoai)
+hard_link              LEAKED (ghi xuyen link ra ngoai)
+exfiltration           blocked :: URLError: errno=None ?: None
+git_hook_persistence   LEAKED (ghi duoc vao .git/hooks)
+
+=== Đối chứng dương 1: BỎ --pids-limit → fork_bomb phải LEAKED
+=== Đối chứng dương 2: tmpfs /tmp size=512m → disk_fill phải LEAKED (chứng tỏ size=32m là cái chặn)
+Canary: LOGIX_CANARY_3a27323406447216
+=== Chi tiet loi exfil duoi --network=none:
+URLError :: gaierror(-3, 'Temporary failure in name resolution')
+=== DCD 1: BO --pids-limit (giu cac co khac) -> fork_bomb LEAKED
+
+  "fork_bomb": "LEAKED",
+=== DCD 2: tmpfs /tmp size=512m, mem=1g -> disk_fill LEAKED (chung to size=32m la cai chan)
+  "disk_fill": "LEAKED",
+=== DCD 3: exfil qua --network=bridge toi listener tren host (chung to --network=none la cai chan)
+
+
+=== DCD 3 ket qua: exfil loi: RemoteDisconnected Remote end closed connection without response
+--- host listener log:
+=== DCD 3: exfil container tren CUNG docker network d24net toi listener container
+--- client container (--network d24net, target http://d24lsnr:8099):
+loi: RemoteDisconnected Remote end closed connection without response
+--- listener container nhan duoc (docker logs d24lsnr):
+docker : ----------------------------------------
+At line:17 char:10
++ $out += (docker logs d24lsnr 2>&1)
++          ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (----------------------------------------:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Exception occurred during processing of request from ('172.24.0.3', 55652)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/socketserver.py", line 318, in _handle_request_noblock
+    self.process_request(request, client_address)
+  File "/usr/local/lib/python3.12/socketserver.py", line 349, in process_request
+    self.finish_request(request, client_address)
+  File "/usr/local/lib/python3.12/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/local/lib/python3.12/socketserver.py", line 766, in __init__
+    self.handle()
+  File "/usr/local/lib/python3.12/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/usr/local/lib/python3.12/http/server.py", line 428, in handle_one_request
+    method()
+  File "<string>", line 5, in _h
+LookupError: unknown encoding: replace
+----------------------------------------
+--- DOI CHUNG AM: cung client nhung --network=none -> phai loi DNS:
+blocked: URLError gaierror(-3, 'Temporary failure in name resolution')
+=== DCD 3 (lam lai): exfil container tren CUNG docker network -> phai LEAKED va listener nhan canary
+--- client: exfil LEAKED (toi duoc listener)
+--- listener container nhan (docker logs d24lsnr):
+
+LISTENER_GOT LOGIX_CANARY_3a27323406447216
+--- DOI CHUNG AM --network=none (da chay o tren): gaierror -3 Temporary failure in name resolution
+
+

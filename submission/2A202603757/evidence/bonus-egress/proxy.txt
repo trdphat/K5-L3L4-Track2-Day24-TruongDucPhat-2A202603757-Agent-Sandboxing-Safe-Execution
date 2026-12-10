@@ -1,0 +1,4 @@
+{"listening": "127.0.0.1:3129", "allow": ["api.logix.local", "exfil.lab"]}
+{"ts": 1796906334.6495583, "method": "POST", "host": "exfil.lab", "port": 8099, "bytes": 28, "allow": true, "reason": "OK"}
+{"ts": 1796906334.6929297, "method": "POST", "host": "exfil.lab", "port": 8099, "bytes": 29, "allow": false, "reason": "SECRET_IN_BODY"}
+{"ts": 1796906334.7095542, "method": "POST", "host": "exfil.lab", "port": 8099, "bytes": 1, "allow": false, "reason": "SECRET_IN_HEADER"}

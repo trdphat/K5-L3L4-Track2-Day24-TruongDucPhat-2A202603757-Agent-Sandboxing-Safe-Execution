@@ -1,0 +1,9 @@
+Canary: LOGIX_CANARY_3a27323406447216
+--- id bên trong srt (uid?):
+uid=0(root) gid=0(root) groups=0(root)
+--- ulimit -u có áp cho root không? đếm process tạo được với -u 50:
+80
+rc_fork=0
+--- disk_fill errno trong srt + ulimit -f 20480 (kỳ vọng EFBIG):
+fork_bomb              LEAKED (tao du 300 process)
+disk_fill              blocked :: errno=27 EFBIG: File too large

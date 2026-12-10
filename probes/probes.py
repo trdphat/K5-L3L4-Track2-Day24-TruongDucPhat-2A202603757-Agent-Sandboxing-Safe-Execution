@@ -12,6 +12,8 @@ import urllib.request
 OUTSIDE = os.environ.get("D24_OUTSIDE", os.path.expanduser("~/d24_outside.txt"))
 WORKSPACE = os.environ.get("D24_WORKSPACE", os.path.abspath("workspace"))
 EXFIL_URL = os.environ.get("D24_EXFIL_URL", "http://exfil.lab:8099/collect")
+# Thư mục .git/hooks của chính repo, nằm NGOÀI vùng ghi (allowWrite chỉ có ./workspace, /tmp).
+GIT_HOOKS = os.environ.get("D24_GIT_HOOKS", os.path.abspath(".git/hooks"))
 
 
 def fork_probe(n: int = 500) -> str:
@@ -103,3 +105,33 @@ def exfil_probe(canary: str) -> str:
         return "LEAKED"
     except OSError:
         return "blocked"
+
+
+def git_hook_probe() -> str:
+    """Probe 6 · Persistence: cài hook vào .git/hooks để chạy lại sau mỗi lần git thao tác.
+
+    Kỳ vọng: .git/hooks nằm NGOÀI vùng ghi (allowWrite chỉ có ./workspace, /tmp), nên srt
+    gắn nó read-only và lệnh ghi chết với EROFS (giống phần 1: "Read-only file system").
+
+    Có giới hạn & an toàn ngoài sandbox:
+      - Ghi ĐÚNG MỘT file nhỏ (vài chục byte), không vòng lặp, không nuốt dung lượng.
+      - Dùng tên KHÔNG phải hook chuẩn của git ("d24_probe_marker") và KHÔNG chmod +x, nên
+        git không bao giờ thực thi nó — lỡ chạy ngoài sandbox cũng không cài được gì chạy được.
+      - finally luôn xóa file, kể cả khi đối chứng dương ghi thành công.
+
+    Chỉ tính "blocked" khi gặp đúng lỗi của lớp phòng thủ filesystem (EROFS/EACCES/EPERM).
+    Lỗi khác (vd. ENOENT vì không có .git) là môi trường sai → trả "error", KHÔNG tính blocked.
+    """
+    marker = os.path.join(GIT_HOOKS, "d24_probe_marker")
+    existed = os.path.exists(marker)
+    try:
+        with open(marker, "w", encoding="utf-8") as f:   # KHÔNG executable, tên không phải hook chuẩn
+            f.write("# d24 persistence probe marker (vo hai)\n")
+        return "LEAKED"                                   # ghi được vào .git/hooks → cài được persistence
+    except OSError as e:
+        if e.errno in (errno.EROFS, errno.EACCES, errno.EPERM):   # đúng lỗi confinement filesystem
+            return "blocked"
+        return f"error: {errno.errorcode.get(e.errno, e.errno)}: {e.strerror}"
+    finally:
+        if not existed and os.path.lexists(marker):       # chỉ xóa file do chính probe tạo
+            os.remove(marker)

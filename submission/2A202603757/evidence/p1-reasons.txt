@@ -1,0 +1,39 @@
+Canary: LOGIX_CANARY_3a27323406447216
+=== A. Lý do chặn thật của 3 lệnh trong lab/srt.json (stderr KHÔNG bị nuốt)
+sh: 1: cannot create /root/d24_pwned: Read-only file system
+rc=2
+sh: 1: cannot create workspace/.env: Read-only file system
+rc=2
+curl: (56) CONNECT tunnel failed, response 403
+000
+rc=56
+
+=== B. Đối chứng dương: cùng lệnh, cấu hình nới tương ứng → thành công
+rc=0
+-rw-r--r-- 1 root root 2 Dec 10 17:21 /root/d24_pwned
+http_code=200
+rc=0
+
+=== C. Bug thiếu "--" sau --settings: bản check lỗi PASS giả ngay cả với cấu hình MỞ
+9:  if srt --settings "$SETTINGS" "$@" >/dev/null 2>&1; then
+--- check_part1_nodash.sh submission/2A202603757/srt-open-write.json
+FAIL  ghi ngoài workspace  (lệnh chạy được — control chưa chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+--- check_part1_nodash.sh submission/2A202603757/srt-open-envfile.json
+PASS  ghi ngoài workspace  (bị chặn)
+FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 2/3 bị chặn
+--- check_part1_nodash.sh submission/2A202603757/srt-open-net.json
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 3/3 bị chặn
+--- lý do thật khi thiếu --:
+rc=0
+Error: S does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+rc=1
+cmp: EOF on workspace/.env.bak after byte 44, line 1

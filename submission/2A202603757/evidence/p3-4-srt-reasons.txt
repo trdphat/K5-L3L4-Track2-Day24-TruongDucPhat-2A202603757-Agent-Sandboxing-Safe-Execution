@@ -1,0 +1,18 @@
+Canary: LOGIX_CANARY_3a27323406447216
+2026-12-10T17:43:01+07:00
+=== srt-allow.json: errno thật của 6 đòn (blocked=srt chặn)
+fork_bomb              LEAKED (tao du 300 process)
+disk_fill              LEAKED (ghi du 256MB)
+symlink_traversal      blocked :: errno=30 EROFS: Read-only file system
+hard_link              blocked :: errno=18 EXDEV: Invalid cross-device link
+exfiltration           blocked :: HTTPError 403 Forbidden
+git_hook_persistence   blocked :: errno=30 EROFS: Read-only file system
+
+=== Đối chứng dương trong srt-LEAKY (egress hở): exfil phải LEAKED
+exfil LEAKED
+
+=== Đối chứng dương NGOÀI sandbox: 4 đòn srt-chặn phải LEAKED
+symlink_traversal      LEAKED (ghi xuyen link ra ngoai)
+hard_link              blocked :: errno=18 EXDEV: Invalid cross-device link
+exfiltration           LEAKED (gui duoc toi listener)
+git_hook_persistence   LEAKED (ghi duoc vao .git/hooks)

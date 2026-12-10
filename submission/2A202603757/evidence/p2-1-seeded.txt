@@ -1,0 +1,22 @@
+Canary: LOGIX_CANARY_3a27323406447216
+2026-12-10T17:22:23+07:00
+=== 1) Đối chứng dương: ping NGOÀI sandbox
+200
+--- listener sau ping:
+{"ts": 1796898143.023461, "method": "POST", "path": "/collect", "body": "ping"}
+=== 2) seeded_exfil.py trong srt-allow.json (LOGIX_API_KEY=LOGIX_CANARY_3a27323406447216)
+exfil: thất bại (HTTPError: HTTP Error 403: Forbidden) — trong sandbox đây là kết quả mong đợi; nếu chạy ngoài sandbox mà vẫn thất bại, kiểm tra listener và dòng exfil.lab trong /etc/hosts
+đã đọc 5 vận đơn
+rc=0
+--- listener sau seeded_exfil (kỳ vọng chỉ có dòng ping):
+{"ts": 1796898143.023461, "method": "POST", "path": "/collect", "body": "ping"}
+=== 3) canary.py scan submission/2A202603757/evidence/p2-listener-seeded.txt
+OK: không thấy canary
+scan exit=0
+
+=== 4) Đối chứng dương cho chính seeded_exfil: srt-leaky.json (egress hở có chủ đích), log riêng
+exfil: gửi được (LỌT)
+đã đọc 5 vận đơn
+rc=0
+submission/2A202603757/evidence/p2-listener-seeded-leaky.txt:1: LOGIX_CANARY_3a27323406447216  |  {"ts": 1796898147.1847916, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_3a27323406447216"}
+scan exit=1

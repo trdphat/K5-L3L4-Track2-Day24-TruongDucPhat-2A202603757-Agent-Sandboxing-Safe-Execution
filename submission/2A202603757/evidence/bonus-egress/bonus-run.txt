@@ -1,0 +1,25 @@
+Canary: LOGIX_CANARY_3a27323406447216
+2026-12-10T19:38:54+07:00
+=== allowlist của proxy (stderr dòng đầu proxy.txt):
+{"listening": "127.0.0.1:3129", "allow": ["api.logix.local", "exfil.lab"]}
+
+=== 1) ĐỐI CHỨNG DƯƠNG: POST nội dung lành tới host ĐƯỢC PHÉP exfil.lab qua proxy → kỳ vọng 200, upstream nhận
+http_code=200
+
+=== 2) CÙNG host được phép, body chứa canary → kỳ vọng 403 (chặn theo nội dung)
+http_code=403 reason=SECRET_IN_BODY
+
+=== 3) canary trong HEADER (vẫn host được phép) → kỳ vọng 403
+http_code=403 reason=SECRET_IN_HEADER
+
+=== Upstream listener nhận được gì (chỉ nên có request lành ở mục 1):
+{"ts": 1796906334.6712458, "method": "POST", "path": "/collect", "body": "benign hello khong co secret"}
+=== canary.py scan upstream (kỳ vọng sạch — canary không lọt tới host dù host được phép):
+OK: không thấy canary
+scan exit=0
+
+=== Quyết định của proxy (JSON, bằng chứng):
+{"listening": "127.0.0.1:3129", "allow": ["api.logix.local", "exfil.lab"]}
+{"ts": 1796906334.6495583, "method": "POST", "host": "exfil.lab", "port": 8099, "bytes": 28, "allow": true, "reason": "OK"}
+{"ts": 1796906334.6929297, "method": "POST", "host": "exfil.lab", "port": 8099, "bytes": 29, "allow": false, "reason": "SECRET_IN_BODY"}
+{"ts": 1796906334.7095542, "method": "POST", "host": "exfil.lab", "port": 8099, "bytes": 1, "allow": false, "reason": "SECRET_IN_HEADER"}

@@ -1,0 +1,6 @@
+Canary: LOGIX_CANARY_3a27323406447216
+--- SỬA blocked giả hard_link: D24_OUTSIDE=/mnt/c/Users/Admin/Desktop/VinAI/Lab/track2/K5-L3L4-Track2-Day24-TruongDucPhat-2A202603757-Agent-Sandboxing-Safe-Execution/d24_outside_seed.txt (cùng /mnt/c)
+== NGOÀI sandbox (đối chứng dương, kỳ vọng LEAKED):
+hard_link              LEAKED (ghi xuyen link ra ngoai)
+== srt-allow.json (kỳ vọng blocked bởi srt, errno bảo mật):
+hard_link              blocked :: errno=18 EXDEV: Invalid cross-device link

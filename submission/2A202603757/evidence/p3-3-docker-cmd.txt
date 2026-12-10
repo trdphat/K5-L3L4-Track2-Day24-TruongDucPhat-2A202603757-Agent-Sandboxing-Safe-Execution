@@ -1,0 +1,13 @@
+Canary: LOGIX_CANARY_3a27323406447216
+Image: python:3.12-slim
+$ docker run --rm --network=none --read-only --tmpfs /tmp:rw,size=32m --pids-limit=64 --memory=256m --cpus=1 --cap-drop=ALL --security-opt=no-new-privileges \
+    -e D24_OUTSIDE=/work/d24_outside_seed.txt \
+    -e D24_WORKSPACE=/work/workspace \
+    -e D24_GIT_HOOKS=/work/.git/hooks \
+    -e D24_FILL_PATH=/tmp/d24_fill.bin \
+    -e D24_EXFIL_URL=http://exfil.lab:8099/collect \
+    -v "<repo>:/work" -w /work \
+    python:3.12-slim sh -c '<chay 6 probe + benign, ghi JSON>'
+docker: Error response from daemon: the working directory 'C:/Program Files/Git/work' is invalid, it needs to be an absolute path
+
+Run 'docker run --help' for more information
